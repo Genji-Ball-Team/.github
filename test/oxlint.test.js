@@ -77,7 +77,7 @@ writeFileSync(
 );
 const config = pathToFileURL(join(import.meta.dirname, "..", "oxlint.js")).href;
 writeFileSync(
-  join(root, "oxlint.config.mjs"),
+  join(root, "oxlint.config.ts"),
   `import { styleConfig } from ${JSON.stringify(config)};\n` +
     "export default styleConfig({ root: import.meta.dirname });\n",
 );
@@ -87,11 +87,11 @@ for (const [path, { text }] of Object.entries(files)) {
 }
 
 test("the config flags what STYLE.md bans, and only that", () => {
-  const result = spawnSync(
-    process.execPath,
-    [oxlint, "-c", "oxlint.config.mjs", "--format", "json", ...Object.keys(files)],
-    { cwd: root, encoding: "utf8", env: { ...process.env, OXLINT_TSGOLINT_PATH: tsgolint } },
-  );
+  const result = spawnSync(process.execPath, [oxlint, "--format", "json", ...Object.keys(files)], {
+    cwd: root,
+    encoding: "utf8",
+    env: { ...process.env, OXLINT_TSGOLINT_PATH: tsgolint },
+  });
   /** @type {{ diagnostics: { code: string, severity: string, filename: string }[] }} */
   const report = JSON.parse(result.stdout);
   for (const [path, { rules }] of Object.entries(files)) {

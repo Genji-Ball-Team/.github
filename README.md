@@ -24,9 +24,9 @@ npm install --save-dev @genji-ball-team/style oxlint oxlint-tsgolint prettier ty
 }
 ```
 
-`oxlint.config.js` at the repo root, next to the `tsconfig.json`:
+`oxlint.config.ts` at the repo root, next to the `tsconfig.json` (Oxlint only finds its config by itself under that name or `.oxlintrc.json`; an `oxlint.config.js` is silently skipped):
 
-```js
+```ts
 import { styleConfig } from "@genji-ball-team/style/oxlint";
 
 export default styleConfig({ root: import.meta.dirname, ignores: ["dist/"] });
@@ -43,8 +43,8 @@ export default styleConfig({ root: import.meta.dirname, ignores: ["dist/"] });
 
 2.0 moves to TypeScript 7 and Oxlint (typescript-eslint doesn't run on TypeScript 7). The rules are the same.
 
-1. `npm uninstall eslint typescript-eslint @eslint/js`, then `npm install --save-dev @genji-ball-team/style@2 oxlint oxlint-tsgolint typescript@7`.
-2. Rename `eslint.config.js` to `oxlint.config.js` and import from `@genji-ball-team/style/oxlint`. Extra rules go in the returned object's `rules` or `overrides`, with Oxlint's names (`typescript/no-explicit-any`, `import/no-cycle`).
+1. `npm uninstall @genji-ball-team/style eslint typescript-eslint @eslint/js typescript` first (installing 2.0 next to 1.x fails on the TypeScript peer range), then `npm install --save-dev @genji-ball-team/style@2 oxlint oxlint-tsgolint typescript@7`.
+2. Replace `eslint.config.js` with `oxlint.config.ts` and import from `@genji-ball-team/style/oxlint`. Extra rules go in the returned object's `rules` or `overrides`, with Oxlint's names (`typescript/no-explicit-any`, `import/no-cycle`).
 3. `eslint .` becomes `oxlint` in the `lint` script.
 4. Disable comments: `// oxlint-disable-next-line typescript/no-explicit-any`. Oxlint also reads `eslint-disable` comments, under the old rule names.
 

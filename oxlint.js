@@ -140,7 +140,7 @@ const off = (/** @type {Record<string, unknown>} */ rules) =>
 const typeAwareRules = on(typeAware, "typescript/");
 
 /**
- * The team's Oxlint config (STYLE.md). Use it from the repo root's `oxlint.config.js`:
+ * The team's Oxlint config (STYLE.md). Use it from the repo root's `oxlint.config.ts`:
  *
  *   import { styleConfig } from "@genji-ball-team/style/oxlint";
  *   export default styleConfig({ root: import.meta.dirname, ignores: ["dist/"] });
