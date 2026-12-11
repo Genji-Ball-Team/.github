@@ -6,24 +6,24 @@ When a rule and the surrounding code disagree, follow the rule in new code and f
 
 ## Tools
 
-- **TypeScript:** Prettier formats, ESLint lints (typescript-eslint, including the type-aware rules such as `no-floating-promises`). Both run in `npm run check` and CI.
+- **TypeScript:** TypeScript 7 checks types (`tsc`), Prettier formats, Oxlint lints (with `oxlint-tsgolint` for the type-aware rules such as `no-floating-promises`, and our own `gb` rules). All run in `npm run check` and CI.
 - **Prettier:** the defaults plus `printWidth: 100`: double quotes, semicolons, trailing commas, 2-space indent.
 - **Rust:** `cargo fmt` and `clippy`.
 - **OverPy:** no formatter, written conventions only (see [OverPy](#overpy)).
-- **Pre-commit hook:** runs Prettier, ESLint and the file-size check on staged files, as an early warning. CI is the real gate; never rely on the hook alone.
+- **Pre-commit hook:** runs Prettier, Oxlint and the file-size check on staged files, as an early warning. CI is the real gate; never rely on the hook alone.
 
 ## File size
 
 No monoliths.
 
 - A file warns at **400 lines** and fails at **600**, not counting blank lines and comments. Test files get double (800 / 1200), and so does a Rust file's `#[cfg(test)]` part.
-- Enforced in `npm run check`: ESLint `max-lines` for TS/JS, the shared size script (`gb-size`) for Rust and OverPy.
+- Enforced in `npm run check`: Oxlint `max-lines` for TS/JS (and `gb/max-lines` for the warning), the shared size script (`gb-size`) for Rust and OverPy.
 - Files already over the limit are on the repo's known-exceptions list, `.size-exceptions`, each with an issue to split it. The list only shrinks; nothing new goes on it, and the check fails when a listed file is back under the limit.
 
 ## Naming
 
 - **Files:** kebab-case (`player-store.ts`, `ranked-log.opy`). Rust files are snake_case, because the compiler requires it.
-- **Code:** `camelCase` values and functions, `PascalCase` types and classes, `SCREAMING_SNAKE_CASE` only for environment and wrangler vars. Enforced with ESLint `naming-convention`.
+- **Code:** `camelCase` values and functions, `PascalCase` types and classes, `SCREAMING_SNAKE_CASE` only for environment and wrangler vars. Enforced with `gb/naming-convention`.
 
 ## Comments
 
@@ -78,4 +78,4 @@ CE's style is established and its own. Only what makes sense there applies:
 
 - Match the surrounding code, `camelCase` for new names, named constants from `src/config/constants.opy` instead of magic numbers.
 - Kebab-case files, the file-size limit, and comments that explain why.
-- Not applied: types, error handling, Prettier and ESLint.
+- Not applied: types, error handling, Prettier and Oxlint.
