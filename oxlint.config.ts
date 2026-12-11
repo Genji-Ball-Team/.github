@@ -8,4 +8,7 @@ config.overrides.push({
   rules: { "import/no-default-export": "off" },
 });
 
+// This repo is JS checked by tsc (checkJs), which already catches undefined names.
+config.overrides.push({ files: ["**/*.js"], rules: { "eslint/no-undef": "off" } });
+
 export default config;

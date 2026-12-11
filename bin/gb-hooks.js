@@ -58,7 +58,10 @@ function preCommit() {
   const lintFiles = staged.filter((path) => lintable.test(path));
   const runs = [
     run("prettier", "prettier", ["--check", "--ignore-unknown", ...staged]),
-    lintFiles.length > 0 ? run("oxlint", "oxlint", lintFiles) : true,
+    // Staged files may all be ignored by the config (dist/, ignores): that is not an error.
+    lintFiles.length > 0
+      ? run("oxlint", "oxlint", ["--no-error-on-unmatched-pattern", ...lintFiles])
+      : true,
     runScript(join(dirname(fileURLToPath(import.meta.url)), "gb-size.js"), staged),
   ];
   if (runs.includes(false)) {

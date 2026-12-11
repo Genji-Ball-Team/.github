@@ -5,6 +5,48 @@ import { limits, testGlobs } from "./lib/size.js";
 /** Config files have to default-export, so they're the one place that may. */
 const configFiles = ["**/*.config.{js,mjs,cjs,ts,mts,cts}"];
 const jsFiles = ["**/*.{js,mjs,cjs}"];
+const tsFiles = ["**/*.{ts,tsx,mts,cts}"];
+
+/**
+ * What typescript-eslint's `eslint-recommended` did for TS files in 1.x: rules tsc already covers go off
+ * (`no-redeclare` would also flag a value and a type of the same name), four style rules go on.
+ */
+const tsOnly = {
+  ...Object.fromEntries(
+    [
+      "constructor-super",
+      "getter-return",
+      "no-class-assign",
+      "no-const-assign",
+      "no-dupe-class-members",
+      "no-dupe-keys",
+      "no-func-assign",
+      "no-import-assign",
+      "no-new-native-nonconstructor",
+      "no-obj-calls",
+      "no-redeclare",
+      "no-setter-return",
+      "no-this-before-super",
+      "no-undef",
+      "no-unreachable",
+      "no-unsafe-negation",
+      "no-with",
+    ].map((name) => [`eslint/${name}`, "off"]),
+  ),
+  ...Object.fromEntries(
+    ["no-var", "prefer-const", "prefer-rest-params", "prefer-spread"].map((name) => [
+      `eslint/${name}`,
+      "error",
+    ]),
+  ),
+};
+
+/**
+ * `.size-exceptions` paths are from the repo root. Oxlint reads a path without a folder as "this name
+ * anywhere", so each gets a leading `./`.
+ * @param {string} path
+ */
+const fromRoot = (path) => (path.startsWith("./") ? path : `./${path.replace(/^\/+/, "")}`);
 
 /** @param {number} max */
 const lineLimit = (max) => ({ max, skipBlankLines: true, skipComments: true });
@@ -75,11 +117,8 @@ const recommended = [
   "require-yield",
   "use-isnan",
   "valid-typeof",
-  "no-var",
-  "prefer-const",
-  "prefer-rest-params",
-  "prefer-spread",
   "no-array-constructor",
+  "no-undef",
   "no-unused-expressions",
 ];
 
@@ -159,8 +198,10 @@ export function styleConfig({ root, ignores = [] }) {
       ...on(recommended, "eslint/"),
       ...on(typescript, "typescript/"),
       ...typeAwareRules,
+      // An object option drops Oxlint's default `^_` ignore patterns: 1.x flagged unused `_x` too.
+      "eslint/no-unused-vars": ["error", {}],
       "eslint/max-lines": ["error", lineLimit(limits.code.fail)],
-      "gb/max-lines": "warn",
+      "gb/max-lines": ["warn", { root }],
       "eslint/max-lines-per-function": ["warn", lineLimit(60)],
       "eslint/max-depth": ["warn", 3],
       "eslint/max-params": ["warn", 4],
@@ -169,6 +210,7 @@ export function styleConfig({ root, ignores = [] }) {
       "gb/naming-convention": "error",
     },
     overrides: [
+      { files: tsFiles, rules: tsOnly },
       // Plain JS has no types to read, and its names may follow Node or browser APIs.
       { files: jsFiles, rules: { ...off(typeAwareRules), "gb/naming-convention": "off" } },
       { files: configFiles, rules: { "import/no-default-export": "off" } },
@@ -180,7 +222,7 @@ export function styleConfig({ root, ignores = [] }) {
         },
       },
       ...(exceptions.length > 0
-        ? [{ files: exceptions, rules: { "eslint/max-lines": "off" } }]
+        ? [{ files: exceptions.map(fromRoot), rules: { "eslint/max-lines": "off" } }]
         : []),
     ],
   };

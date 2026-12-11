@@ -47,7 +47,51 @@ const files = {
       "export const f = (Bad: number, _unused: number) => Bad;",
       "",
     ].join("\n"),
-    rules: Array(5).fill("gb(naming-convention):error"),
+    // 5 names, and `_unused`: 1.x flagged unused `_` names too.
+    rules: [...Array(5).fill("gb(naming-convention):error"), "eslint(no-unused-vars):error"],
+  },
+  // Names typescript-eslint checked with 1.x's options, one bad name per line.
+  "src/names-more.ts": {
+    text: [
+      "declare const o: { a: number; b: number[]; c: { d: number }; e: number };",
+      "export const { a: Renamed_x } = o;",
+      "export const [Array_x] = o.b;",
+      "export const { c: { d: Nested_x } } = o;",
+      "export const { ...Rest_x } = o;",
+      "export const fe = function Named_expr() {};",
+      "export class K<lower_t> {",
+      "  held?: lower_t;",
+      "  arrow_prop = () => 1;",
+      "  #private_method() {}",
+      "  use() { this.#private_method(); }",
+      "  'quoted_method'() {}",
+      "  accessor auto_accessor = 1;",
+      "  data_field = 1;",
+      "}",
+      "export abstract class A { abstract abstract_method(): void; }",
+      "export const lit = { get snake_get() { return 1; }, snake_method() {} };",
+      "export interface I { snake_fn_field: () => void; snake_data: number; m<bad_u>(): bad_u }",
+      "export enum E { 'quoted-member' = 3 }",
+      "export declare function Declared_fn(Declared_param: number): void;",
+      "export const $dollar = 1, élan = 2;",
+      "",
+    ].join("\n"),
+    // Not flagged: data_field, snake_method (object literal), snake_data, $dollar, élan.
+    rules: Array(17).fill("gb(naming-convention):error"),
+  },
+  // 1.x turned no-redeclare off for TS (typescript-eslint's eslint-recommended).
+  "src/value-and-type.ts": {
+    text: "// oxlint-disable-next-line gb/naming-convention\nexport const Thing = 1;\nexport type Thing = number;\n",
+    rules: [],
+  },
+  "src/undef.js": {
+    text: "export const f = () => notDefinedAnywhere + 1;\n",
+    rules: ["eslint(no-undef):error"],
+  },
+  // A template literal line that looks like a comment still counts.
+  "src/template.ts": {
+    text: `${filler(390)}\nexport const t = \`\n${Array(20).fill("// not a comment").join("\n")}\n\`;\n`,
+    rules: ["gb(max-lines):warning"],
   },
   "src/cycle-a.ts": {
     text: "import { b } from './cycle-b.js';\nexport const a = () => b;\n",
@@ -60,14 +104,24 @@ const files = {
   "src/long.ts": { text: filler(450), rules: ["gb(max-lines):warning"] },
   "src/huge.ts": { text: filler(650), rules: ["gb(max-lines):warning", "eslint(max-lines):error"] },
   "src/listed.ts": { text: filler(650), rules: ["gb(max-lines):warning"] },
+  // Listed without a folder: only the root file is exempt.
+  "root-big.ts": { text: filler(650), rules: ["gb(max-lines):warning"] },
+  "src/root-big.ts": {
+    text: filler(650),
+    rules: ["gb(max-lines):warning", "eslint(max-lines):error"],
+  },
   "test/long.test.ts": { text: filler(650), rules: [] },
   "vite.config.ts": { text: "export default {};\n", rules: [] },
   "src/plain.js": { text: "export const f = () => 1;\nexport const Js_name = 2;\n", rules: [] },
 };
 
-const root = mkdtempSync(join(tmpdir(), "gb-oxlint-"));
-after(() => rmSync(root, { recursive: true, force: true }));
-writeFileSync(join(root, ".size-exceptions"), "src/listed.ts\n");
+const base = mkdtempSync(join(tmpdir(), "gb-oxlint-"));
+after(() => rmSync(base, { recursive: true, force: true }));
+// Inside a "tests" folder, so a check on the absolute path would take every file for a test.
+const root = join(base, "tests", "repo");
+mkdirSync(root, { recursive: true });
+writeFileSync(join(root, "package.json"), JSON.stringify({ type: "module" }));
+writeFileSync(join(root, ".size-exceptions"), "src/listed.ts\nroot-big.ts\n");
 writeFileSync(
   join(root, "tsconfig.json"),
   JSON.stringify({

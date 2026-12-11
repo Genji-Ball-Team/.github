@@ -50,7 +50,7 @@
   "prettier": "./prettier.js",
   "peerDependencies": {
     "oxlint": "^1.97.0",
-    "oxlint-tsgolint": ">=7.0.0",
+    "oxlint-tsgolint": ">=7.0.2008",
     "prettier": "^3.0.0",
     "typescript": ">=7.0.0"
   },
