@@ -213,7 +213,12 @@ export function styleConfig({ root, ignores = [] }) {
       { files: tsFiles, rules: tsOnly },
       // Plain JS has no types to read, and its names may follow Node or browser APIs.
       { files: jsFiles, rules: { ...off(typeAwareRules), "gb/naming-convention": "off" } },
-      { files: configFiles, rules: { "import/no-default-export": "off" } },
+      // Config files are tooling, often outside the project's tsconfig (Node types in a Workers repo):
+      // reading their types adds nothing.
+      {
+        files: configFiles,
+        rules: { ...off(typeAwareRules), "import/no-default-export": "off" },
+      },
       {
         files: testGlobs,
         rules: {

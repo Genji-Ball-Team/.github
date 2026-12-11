@@ -32,7 +32,7 @@ import { styleConfig } from "@genji-ball-team/style/oxlint";
 export default styleConfig({ root: import.meta.dirname, ignores: ["dist/"] });
 ```
 
-- **A Cloudflare Worker** default-exports its handlers: turn `import/no-default-export` off for the entry file in `overrides`. If the root tsconfig has no Node types, give `oxlint.config.ts` its own tsconfig with `@types/node` (for `import.meta.dirname`).
+- **A Cloudflare Worker** default-exports its handlers: turn `import/no-default-export` off for the entry file in `overrides`. Config files skip the type-aware rules, so `import.meta.dirname` is fine without Node types; for `tsc`, check `oxlint.config.ts` with a tsconfig that has `@types/node`.
 - **`gb-size`** checks the tracked Rust and OverPy files against the size limit (Oxlint `max-lines` covers TS and JS). In Rust, a file's `#[cfg(test)]` part counts against the test limit.
 - **`.size-exceptions`** at the repo root lists the files already over the limit, one path per line, each with its split issue in a `#` comment. Both Oxlint and `gb-size` read it, and `gb-size` fails when a listed file is gone or under the limit, so the list only shrinks.
 - **`gb-hooks install`** writes the pre-commit hook (it leaves an existing hook of someone else's alone, and does nothing in CI). The hook runs Prettier, Oxlint and `gb-size` on the staged files, each only if the repo has it. `git commit --no-verify` skips it once.
