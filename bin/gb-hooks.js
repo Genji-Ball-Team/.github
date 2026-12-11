@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The pre-commit hook from STYLE.md (Tools), an early warning before CI.
 //   gb-hooks install     writes .git/hooks/pre-commit (run it from the repo's "prepare" script)
-//   gb-hooks pre-commit  what the hook runs: Prettier, ESLint and the size check on the staged files
-// Each tool runs only if the repo has it installed, so CE (no Prettier or ESLint) gets the size check.
+//   gb-hooks pre-commit  what the hook runs: Prettier, Oxlint and the size check on the staged files
+// Each tool runs only if the repo has it installed, so CE (no Prettier or Oxlint) gets the size check.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -58,7 +58,10 @@ function preCommit() {
   const lintFiles = staged.filter((path) => lintable.test(path));
   const runs = [
     run("prettier", "prettier", ["--check", "--ignore-unknown", ...staged]),
-    lintFiles.length > 0 ? run("eslint", "eslint", ["--no-warn-ignored", ...lintFiles]) : true,
+    // Staged files may all be ignored by the config (dist/, ignores): that is not an error.
+    lintFiles.length > 0
+      ? run("oxlint", "oxlint", ["--no-error-on-unmatched-pattern", ...lintFiles])
+      : true,
     runScript(join(dirname(fileURLToPath(import.meta.url)), "gb-size.js"), staged),
   ];
   if (runs.includes(false)) {
@@ -79,7 +82,7 @@ function run(pkg, bin, args) {
   try {
     manifestPath = require.resolve(`${pkg}/package.json`);
   } catch {
-    // The repo doesn't use this tool (CE has no Prettier or ESLint), so there's nothing to run.
+    // The repo doesn't use this tool (CE has no Prettier or Oxlint), so there's nothing to run.
     return true;
   }
   /** @type {{ bin?: string | Record<string, string> }} */

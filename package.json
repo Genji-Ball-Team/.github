@@ -1,11 +1,14 @@
 {
   "name": "@genji-ball-team/style",
-  "version": "1.0.0",
-  "description": "The Genji Ball coding style: ESLint and Prettier config, the file-size check and the pre-commit hook",
+  "version": "2.0.0",
+  "description": "The Genji Ball coding style: Oxlint and Prettier config, the file-size check and the pre-commit hook",
   "license": "SEE LICENSE IN LICENSE.md",
   "type": "module",
   "exports": {
-    "./eslint": "./eslint.js",
+    "./oxlint": {
+      "types": "./oxlint.d.ts",
+      "default": "./oxlint.js"
+    },
     "./prettier": "./prettier.js"
   },
   "bin": {
@@ -13,7 +16,8 @@
     "gb-hooks": "bin/gb-hooks.js"
   },
   "files": [
-    "eslint.js",
+    "oxlint.js",
+    "oxlint.d.ts",
     "prettier.js",
     "lib/",
     "bin/",
@@ -24,7 +28,7 @@
     "prepare": "node bin/gb-hooks.js install",
     "format": "prettier --write .",
     "typecheck": "tsc",
-    "lint": "prettier --check . && eslint . && node bin/gb-size.js",
+    "lint": "prettier --check . && oxlint && node bin/gb-size.js",
     "test": "node --test",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
@@ -45,12 +49,16 @@
   },
   "prettier": "./prettier.js",
   "peerDependencies": {
-    "eslint": "^10.0.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": ">=7.0.2008",
     "prettier": "^3.0.0",
-    "typescript": ">=5.0.0 <6.1.0"
+    "typescript": ">=7.0.0"
   },
   "peerDependenciesMeta": {
-    "eslint": {
+    "oxlint": {
+      "optional": true
+    },
+    "oxlint-tsgolint": {
       "optional": true
     },
     "prettier": {
@@ -60,16 +68,11 @@
       "optional": true
     }
   },
-  "dependencies": {
-    "@eslint/js": "^10.0.1",
-    "eslint-import-resolver-typescript": "^4.4.5",
-    "eslint-plugin-import-x": "^4.17.1",
-    "typescript-eslint": "^8.72.0"
-  },
   "devDependencies": {
     "@types/node": "^22.20.5",
-    "eslint": "^10.13.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "prettier": "^3.9.10",
-    "typescript": "~6.0.3"
+    "typescript": "^7.0.2"
   }
 }

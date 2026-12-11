@@ -12,6 +12,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["*.js", "lib", "bin", "test"],
+  "include": ["*.js", "*.ts", "lib", "bin", "test"],
   "exclude": ["test/fixtures"]
 }
