@@ -211,14 +211,6 @@ export function styleConfig({ root, ignores = [] }) {
     },
     overrides: [
       { files: tsFiles, rules: tsOnly },
-      // Plain JS has no types to read, and its names may follow Node or browser APIs.
-      { files: jsFiles, rules: { ...off(typeAwareRules), "gb/naming-convention": "off" } },
-      // Config files are tooling, often outside the project's tsconfig (Node types in a Workers repo):
-      // reading their types adds nothing.
-      {
-        files: configFiles,
-        rules: { ...off(typeAwareRules), "import/no-default-export": "off" },
-      },
       {
         files: testGlobs,
         rules: {
@@ -238,6 +230,15 @@ export function styleConfig({ root, ignores = [] }) {
             },
           ],
         },
+      },
+      // After the test files: later overrides win, and these turn type-aware rules off again.
+      // Plain JS has no types to read, and its names may follow Node or browser APIs.
+      { files: jsFiles, rules: { ...off(typeAwareRules), "gb/naming-convention": "off" } },
+      // Config files are tooling, often outside the project's tsconfig (Node types in a Workers repo):
+      // reading their types adds nothing.
+      {
+        files: configFiles,
+        rules: { ...off(typeAwareRules), "import/no-default-export": "off" },
       },
       ...(exceptions.length > 0
         ? [{ files: exceptions.map(fromRoot), rules: { "eslint/max-lines": "off" } }]

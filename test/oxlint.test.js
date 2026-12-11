@@ -111,6 +111,11 @@ const files = {
     rules: ["gb(max-lines):warning", "eslint(max-lines):error"],
   },
   "test/long.test.ts": { text: filler(650), rules: [] },
+  // Plain JS has no types to read, test file or not.
+  "test/plain.test.js": {
+    text: "const go = () => Promise.resolve(1);\nexport const run = () => {\n  go();\n};\n",
+    rules: [],
+  },
   // A node:test call is awaited by the runner; a real floating promise in a test is still caught.
   "test/runner.test.ts": {
     text: 'import { test } from "node:test";\nconst go = () => Promise.resolve(1);\ntest("t", () => {\n  go();\n});\n',
