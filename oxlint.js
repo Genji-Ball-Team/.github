@@ -219,6 +219,19 @@ export function styleConfig({ root, ignores = [] }) {
         rules: {
           "eslint/max-lines": ["error", lineLimit(limits.test.fail)],
           "eslint/max-lines-per-function": "off",
+          // node:test awaits its own `test()` / `describe()` promises, so top-level calls aren't floating.
+          "typescript/no-floating-promises": [
+            "error",
+            {
+              allowForKnownSafeCalls: [
+                {
+                  from: "package",
+                  package: "node:test",
+                  name: ["test", "it", "describe", "suite"],
+                },
+              ],
+            },
+          ],
         },
       },
       ...(exceptions.length > 0

@@ -111,6 +111,11 @@ const files = {
     rules: ["gb(max-lines):warning", "eslint(max-lines):error"],
   },
   "test/long.test.ts": { text: filler(650), rules: [] },
+  // A node:test call is awaited by the runner; a real floating promise in a test is still caught.
+  "test/runner.test.ts": {
+    text: 'import { test } from "node:test";\nconst go = () => Promise.resolve(1);\ntest("t", () => {\n  go();\n});\n',
+    rules: ["typescript(no-floating-promises):error"],
+  },
   "vite.config.ts": { text: "export default {};\n", rules: [] },
   "src/plain.js": { text: "export const f = () => 1;\nexport const Js_name = 2;\n", rules: [] },
 };
@@ -125,7 +130,15 @@ writeFileSync(join(root, ".size-exceptions"), "src/listed.ts\nroot-big.ts\n");
 writeFileSync(
   join(root, "tsconfig.json"),
   JSON.stringify({
-    compilerOptions: { strict: true, module: "nodenext", noEmit: true, allowJs: true },
+    compilerOptions: {
+      strict: true,
+      module: "nodenext",
+      noEmit: true,
+      allowJs: true,
+      // The package's own Node types, so node:test resolves in the temp folder.
+      typeRoots: [join(import.meta.dirname, "..", "node_modules", "@types")],
+      types: ["node"],
+    },
     include: ["src", "test", "*.ts"],
   }),
 );
